@@ -205,6 +205,9 @@ test("history records publishers only; playCount is counted in memory per publis
   const broadcast = new BroadcastServer("/live/a");
   Context.broadcasts.set("/live/a", broadcast);
 
+  // one shared instant so duration arithmetic cannot straddle a millisecond
+  // boundary on a slow runner
+  const baseTime = Date.now();
   const base = {
     ip: "9.9.9.9",
     protocol: "rtmp",
@@ -212,8 +215,8 @@ test("history records publishers only; playCount is counted in memory per publis
     streamName: "a",
     streamPath: "/live/a",
     streamQuery: {},
-    createTime: Date.now() - 60000,
-    endTime: Date.now(),
+    createTime: baseTime - 60000,
+    endTime: baseTime,
     inBytes: 100,
     outBytes: 200
   };
