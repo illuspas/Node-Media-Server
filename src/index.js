@@ -33,6 +33,7 @@ class NodeMediaServer {
 
     Context.config = config;
     Context.configFile = configPath;
+    this.setupCrashGuards();
     this.httpServer = new NodeHttpServer();
     this.rtmpServer = new NodeRtmpServer();
     this.recordServer = new NodeRecordServer();
@@ -71,6 +72,24 @@ class NodeMediaServer {
    */
   on(eventName, listener) {
     Context.eventEmitter.on(eventName, listener);
+  }
+
+  /**
+   * Install last-resort handlers so that one unexpected error in a connection
+   * callback degrades to a logged error instead of a remote-triggered process
+   * exit (e.g. CVE-style uncaught TypeError in a session state machine).
+   * This is defense in depth only: session/server code must stay correct on
+   * its own, and a process manager should restart the service if these fire
+   * repeatedly (the in-memory state after an uncaught error is not trusted).
+   * @returns {void}
+   */
+  setupCrashGuards() {
+    process.on("uncaughtException", (err) => {
+      logger.error(`uncaughtException: ${err.stack ?? err}`);
+    });
+    process.on("unhandledRejection", (reason) => {
+      logger.error(`unhandledRejection: ${(reason instanceof Error ? reason.stack : String(reason))}`);
+    });
   }
 
   async run() {
