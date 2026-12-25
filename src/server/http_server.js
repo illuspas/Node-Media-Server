@@ -155,6 +155,12 @@ class NodeHttpServer {
    */
   handleFlv = (req, res) => {
     const session = new FlvSession(req, res);
+    // A session with an invalid stream path (e.g. a WebSocket upgrade on "/")
+    // closed itself in the constructor; running it would dereference the
+    // missing broadcast and throw an uncaught TypeError that kills the process.
+    if (!session.isValid) {
+      return;
+    }
     session.run();
     Context.sessions.set(session.id, session);
   };

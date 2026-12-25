@@ -57,10 +57,12 @@ class FlvSession extends BaseSession {
 
     if (!SAFE_NAME_PATTERN.test(this.streamApp) || !SAFE_NAME_PATTERN.test(this.streamName)) {
       logger.error(`FLV session ${this.id} ${this.ip} invalid stream path characters: app=${this.streamApp}, name=${this.streamName}`);
+      this.isValid = false;
       this.close();
       return;
     }
 
+    this.isValid = true;
     /**@type {BroadcastServer} */
     this.broadcast = Context.broadcasts.get(this.streamPath) ?? new BroadcastServer(this.streamPath);
     Context.broadcasts.set(this.streamPath, this.broadcast);
