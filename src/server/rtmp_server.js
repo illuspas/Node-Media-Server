@@ -12,6 +12,18 @@ const logger = require("../core/logger.js");
 const Context = require("../core/context.js");
 const RtmpSession = require("../session/rtmp_session.js");
 
+/**
+ * @param {number} port
+ * @returns {string}
+ */
+function formatListenAddress(port) {
+  const host = Context.config.bind;
+  if (!host) {
+    return String(port);
+  }
+  return net.isIPv6(host) ? `[${host}]:${port}` : `${host}:${port}`;
+}
+
 class NodeRtmpServer {
 
   constructor() {
@@ -31,11 +43,11 @@ class NodeRtmpServer {
 
   run() {
     this.tcpServer?.listen(Context.config.rtmp.port, Context.config.bind, () => {
-      logger.log(`Rtmp Server listening on port ${Context.config.bind}:${Context.config.rtmp.port}`);
+      logger.log(`Rtmp Server listening on port ${formatListenAddress(Context.config.rtmp.port)}`);
     });
     this.tcpServer?.on("error", this.handleListenError("RTMP server", Context.config.rtmp.port));
     this.tlsServer?.listen(Context.config.rtmps.port, Context.config.bind, () => {
-      logger.log(`Rtmps Server listening on port ${Context.config.bind}:${Context.config.rtmps.port}`);
+      logger.log(`Rtmps Server listening on port ${formatListenAddress(Context.config.rtmps.port)}`);
     });
     this.tlsServer?.on("error", this.handleListenError("RTMPS server", Context.config.rtmps.port));
   }
@@ -49,7 +61,7 @@ class NodeRtmpServer {
   handleListenError = (name, port) => {
     return (err) => {
       if (err.code === "EADDRINUSE") {
-        logger.error(`${name} failed to start: port ${Context.config.bind}:${port} is already in use.`);
+        logger.error(`${name} failed to start: port ${formatListenAddress(port)} is already in use.`);
         logger.error("Another process (possibly a previous instance of this server) is using it. Stop it or change the port in bin/config.json.");
       } else {
         logger.error(`${name} failed to start: ${err.message}`);
