@@ -44,6 +44,19 @@ Command line values take precedence over config file values and are
 never written back to the config file.
 ```
 
+## Run an RTMP-only server
+
+In v4, omit both `http` and `https` from your configuration to disable the HTTP and WebSocket listeners. Save this local example as `rtmp-only.json`:
+
+```json
+{
+  "bind": "127.0.0.1",
+  "rtmp": { "port": 1935 }
+}
+```
+
+Run `node-media-server --config ./rtmp-only.json` without `--http-port` or `--https-port`. Either option enables its corresponding listener. The example accepts RTMP connections on the local machine only. The admin console and REST API are unavailable without an HTTP or HTTPS listener.
+
 ## WebAdmin
 ![](https://raw.githubusercontent.com/illuspas/Node-Media-Server/refs/heads/main/assets/screenshot-0-Dashboard.jpg)
 
